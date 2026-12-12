@@ -12,3 +12,6 @@ n8n_data/
 .DS_Store
 Thumbs.db
 *.log
+
+# Assessment spec (not ours to publish)
+docs/assignment.md
