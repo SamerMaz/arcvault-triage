@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Node
+node_modules/
+
+# n8n local data (credentials, execution history)
+n8n_data/
+.n8n/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
