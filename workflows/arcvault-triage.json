@@ -1,0 +1,35 @@
+{
+  "id": "ArcVaultTriage01",
+  "name": "ArcVault Intake & Triage",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "id": "d094cd90-b966-44e7-a3e9-cc1722eaf208",
+      "name": "Inbound Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, 0],
+      "webhookId": "64be0155-4575-4a88-ab8f-5389e7a51c3e",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "arcvault-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "19450384-85da-47c2-b6ea-e54b95e222bc",
+      "name": "Normalize Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "const SOURCES = ['Email', 'Web Form', 'Support Portal'];\n\nreturn $input.all().map(({ json }) => {\n  const body = json.body ?? {};\n  const message = String(body.message ?? '').trim();\n  if (!message) throw new Error('Inbound request has no message text');\n\n  return {\n    json: {\n      request_id: body.id ?? `REQ-${$execution.id}`,\n      source: SOURCES.includes(body.source) ? body.source : 'Unknown',\n      message,\n      received_at: new Date().toISOString(),\n    },\n  };\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Request": { "main": [[{ "node": "Normalize Request", "type": "main", "index": 0 }]] }
+  }
+}
