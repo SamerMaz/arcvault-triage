@@ -12,7 +12,7 @@ The assignment spec is `docs/assignment.md` (local only, gitignored: not ours to
 2. Classification (LLM): category, priority, confidence
 3. Enrichment (LLM): one-sentence issue, identifiers, urgency signal
 4. Routing: deterministic JS
-5. Structured output: JSON records in `output/`
+5. Structured output: LLM summary, then one JSON record per request in `output/records/`
 6. Escalation: deterministic JS (confidence < 0.7 or keyword/amount rules)
 
 ## Design rules
@@ -33,6 +33,7 @@ docker compose up -d                       # start n8n at http://localhost:5678
 docker compose logs -f n8n                 # follow n8n logs
 node scripts/send-samples.mjs              # POST samples/requests.json to the published webhook
 node scripts/send-samples.mjs --test       # same, to the editor's test webhook
+node scripts/collect-output.mjs            # merge output/records/*.json into output/records.json
 node --test                                # run unit tests in src/
 ```
 

@@ -69,3 +69,56 @@ and how each was caught.
   normally. None is reachable through Check Classification today. Caught by `/code-review`.
   Fixed: confidence must be a number from 0 to 1 or the record goes to Triage as
   `fallback:invalid_confidence`, and a category must be a string. Tests pin each label.
+
+## Step 5: Structured Output
+
+- **The summary copied the customer's sentence, first person included.** The first summary
+  prompt said to give details "copied exactly as written in the message". The model copied a
+  whole sentence: "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month",
+  so a note for the Billing team said "our contract rate". Caught by reading the first real
+  output file. Fixed: the prompt now says to keep each value exactly but write the sentence
+  itself, in third person, never "we" or "our".
+- **A sentence-by-sentence template made the summary repeat itself.** The prompt described
+  "Sentence 1", "Sentence 2" and "Sentence 3". The model filled all three slots even when the
+  first already held every detail, producing "The invoice number is #8821 and the amounts in
+  question are $1,240 and $980/month" as filler. Adding a "state each fact once" rule on top
+  did not help. Caught on the second and third test runs. Fixed by replacing the template with
+  a list of what the sentences must cover between them, plus a ban on sentences that only
+  restate identifiers or amounts.
+- **A third LLM call would have broken the sample run again.** Same trap as step 3: three calls
+  per request is about 3,500 tokens, and at one request every 20 s that exceeds Groq's 8,000
+  tokens per minute. Caught before running, from the step 3 note. Fixed by raising the default
+  gap in `send-samples.mjs` to 30 s.
+- **The summary invented details that no check can catch.** On the first full run the billing
+  summary added "The overcharge impacts the customer's current billing cycle", and after one
+  fix it still wrote "on the latest billing cycle". Neither is in the message, and the record
+  passed: `checkSummary()` only verifies sentence count and numbers. The model was padding to
+  reach a second sentence. Caught by reading all five summaries against their messages. Fixed
+  in the prompt: the customer's request gets its own final sentence, no sentence may be added
+  to reach the length, no context (billing period, plan, deadline) unless the message names it,
+  and claims are reported as claims ("they believe"). Known limit: invented wording without a
+  number is still only caught by a human reading it, and two summaries end with an implied
+  request ("They ask ArcVault to resolve the login issue") the customer did not write.
+- **Typographic characters in the output.** Summaries came back with a non-breaking hyphen
+  ("compliance‑heavy") and a curly apostrophe, which break plain-text search downstream.
+  Caught in the same read-through. Fixed in `checkSummary()`, which now converts them to plain
+  ones.
+- **The summary number check compared values, not text.** `numbersIn()` ran every number through
+  `Number()`, so an account id altered in its last digit (beyond 2^53), `2.10` for `2.1` and
+  `88` for `0088` all passed as "in the message". It also read any comma between digits as a
+  thousands separator, so `8821,8822` became one number and a correct summary was flagged.
+  Caught by `/code-review`. Fixed: numbers are compared as written, and a comma only counts
+  when exactly three digits follow it.
+- **Sentences were counted by punctuation alone.** "Acme Inc. reports an outage" counted as two
+  sentences and passed, while a summary whose last sentence had no period failed. Caught by
+  `/code-review`. Fixed: common abbreviations are skipped and unterminated closing text counts.
+- **An empty request id slipped past the fallback.** `body.id ?? REQ-<execution>` keeps an empty
+  string, so two forms posting `id: ""` would both be written to `unknown.json`, the second
+  replacing the first. Caught by `/code-review`. Fixed in Normalize Request: only a number or a
+  non-empty string is accepted as the id.
+- **Reviewed and left as is.** (1) A request that reuses an id overwrites that id's file: this
+  is the intended behaviour (a re-sent request replaces its record), but it does mean the
+  sender controls the key; a production version would key on a server-side id. (2) If the write
+  fails, for example because `output/records/` was deleted, the webhook has already answered
+  200 and the failure is only visible in n8n's Executions list; production would need an error
+  workflow that alerts someone.

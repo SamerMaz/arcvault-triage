@@ -14,6 +14,8 @@ const copies = {
   'Check Classification': 'check-classification.js',
   'Check Enrichment': 'check-enrichment.js',
   'Route Request': 'route-request.js',
+  'Check Summary': 'check-summary.js',
+  'Build Record': 'build-record.js',
 };
 
 for (const [nodeName, file] of Object.entries(copies)) {

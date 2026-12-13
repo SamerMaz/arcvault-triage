@@ -8,10 +8,10 @@ const file = args.find((a) => !a.startsWith('--')) ?? new URL('../samples/reques
 const base = process.env.N8N_URL ?? 'http://localhost:5678';
 const url = `${base}/${test ? 'webhook-test' : 'webhook'}/arcvault-intake`;
 
-// Each request costs two LLM calls (~2,300 tokens) against Groq's free 8,000 tokens/minute,
+// Each request costs three LLM calls (~3,500 tokens) against Groq's free 8,000 tokens/minute,
 // so requests are spaced out. Override with --gap=<seconds>.
 const gapArg = args.find((a) => a.startsWith('--gap='));
-const gapMs = (gapArg ? Number(gapArg.slice(6)) : 20) * 1000;
+const gapMs = (gapArg ? Number(gapArg.slice(6)) : 30) * 1000;
 
 const requests = JSON.parse(await readFile(file, 'utf8'));
 for (const [i, req] of requests.entries()) {
