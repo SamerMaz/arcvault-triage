@@ -122,3 +122,60 @@ and how each was caught.
   fails, for example because `output/records/` was deleted, the webhook has already answered
   200 and the failure is only visible in n8n's Executions list; production would need an error
   workflow that alerts someone.
+
+## Tooling: sync script, hook and /redeploy skill
+
+Found by `/code-review` on the tooling commit (69d9810), before it was relied on.
+
+- **The sync script could cut the glue out of a node.** It rebuilt each Code node from the
+  `src/` file plus whatever followed the marker comment. A node with no marker, or nothing after
+  it, came out as the `src/` copy alone: a function that is defined and never called, so the
+  node returns nothing. Fixed: the script stops with an error when the marker or the glue is
+  missing.
+- **The sync test only checked `includes()`.** A node that held the `src/` copy anywhere, even
+  after stale code, passed. Fixed: the node must start with the exact copy, then the marker,
+  then non-empty glue.
+- **`/redeploy` could pass on stale records.** It read `output/records.json` after sending the
+  samples, but a failed run leaves the previous files in place, so old records looked like a
+  success. Fixed: the skill notes the start time and only accepts records whose `received_at`
+  is later.
+- **The hook failed on every correct `src/` edit.** It ran the tests right after an edit, and
+  the sync test fails until the copy in the workflow is refreshed. Fixed: the hook runs the
+  sync script first, then the tests.
+
+## Step 6: Escalation
+
+- **"Billing error > $500" has two readings.** Not an AI mistake, but an assumption worth
+  recording. Open since step 3: does sample 3 ($1,240 charged, $980 contract rate) cross the
+  limit? Comparing the invoice total would escalate it; the error itself is $260.
+  Decided before coding: the billing error is charged minus expected when the message gives
+  both, otherwise the largest amount named. Sample 3 stays in Billing, and an extra sample
+  with a $750 gap shows the rule firing.
+- **Keywords alone miss the one real incident in the samples.** Sample 5 says "stopped
+  loading" and "multiple users affected", never "outage" or "down for all users". A
+  keyword-only rule, which is what the spec's examples suggest, would have left it
+  unescalated. Caught while planning, by checking each rule against the five messages. Fixed
+  with a rule on the classified category (Incident/Outage); the trade-off is that this rule
+  depends on the LLM's category, not only on fixed words.
+- **The summary prompt would have received a team it has no guidance for.** The summary step
+  is told the receiving team and has a line for each of the five queues. Escalation overrides
+  `queue`, so the prompt would have said "Receiving team: Escalation". Caught while wiring
+  the node. Fixed: the prompt reads `standard_queue`, so the note is still written for the
+  team that owns the subject.
+- **The billing rule trusted whatever amounts the model returned.** If the enrichment model
+  left an amount out, `enrichment_valid` stayed true (the check only dropped invented amounts),
+  the escalation rule saw no gap, and a large billing error stayed in the Billing queue.
+  Caught by `/code-review`. Fixed in `checkEnrichment()`: money written in the message that was
+  not extracted is now an issue, which makes a Billing Issue escalate as
+  `billing:amount_unverified`.
+- **Several amounts were paired wrongly.** The first `billingError()` compared the highest
+  charged amount with the lowest expected one, so "charged $100 instead of $900; last month
+  $880" came out as a $20 gap. Caught by `/code-review`. Fixed: the widest gap over every
+  charged and expected pair counts, which can over-escalate but never hides a large error.
+- **Floating point could push a gap of exactly $500 over the limit.** `700.20 - 200.20` is
+  `500.00000000000006`, so the record escalated with the reason "$500 is over $500". Caught by
+  `/code-review`. Fixed by rounding the gap to cents before comparing.
+- **The fallback reason called any large amount a "billing error".** With no charged and
+  expected pair, the largest amount is used (agreed, and safe: a human looks), but the reason
+  read "Billing error of $1,240". Caught by `/code-review`. Fixed: the reason now says "Largest
+  amount in the message" and that there was no pair to compare.

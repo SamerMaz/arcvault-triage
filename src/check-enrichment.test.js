@@ -48,12 +48,19 @@ test('amounts must be numbers, not strings', () => {
 
 test('unknown identifier type or amount label falls back to "other" but keeps the value', () => {
   const result = checkEnrichment(
-    { ...good, identifiers: [{ type: 'invoice', value: '#8821' }], amounts: [{ label: 'billed', value: 1240 }] },
+    { ...good, identifiers: [{ type: 'invoice', value: '#8821' }], amounts: [{ label: 'billed', value: 1240 }, good.amounts[1]] },
     invoiceMessage,
   );
   assert.deepEqual(result.identifiers, [{ type: 'other', value: '#8821' }]);
-  assert.deepEqual(result.amounts, [{ label: 'other', value: 1240 }]);
+  assert.deepEqual(result.amounts, [{ label: 'other', value: 1240 }, good.amounts[1]]);
   assert.equal(result.enrichment_valid, true);
+});
+
+test('money in the message that the model left out is reported', () => {
+  const result = checkEnrichment({ ...good, amounts: [good.amounts[0]] }, invoiceMessage);
+  assert.deepEqual(result.amounts, [good.amounts[0]]);
+  assert.equal(result.enrichment_valid, false);
+  assert.deepEqual(result.enrichment_issues, ['amount in message was not extracted: 980']);
 });
 
 test('urgency evidence that is paraphrased instead of quoted is cleared and reported', () => {

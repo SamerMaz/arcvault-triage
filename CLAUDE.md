@@ -12,8 +12,12 @@ The assignment spec is `docs/assignment.md` (local only, gitignored: not ours to
 2. Classification (LLM): category, priority, confidence
 3. Enrichment (LLM): one-sentence issue, identifiers, urgency signal
 4. Routing: deterministic JS
-5. Structured output: LLM summary, then one JSON record per request in `output/records/`
-6. Escalation: deterministic JS (confidence < 0.7 or keyword/amount rules)
+5. Escalation: deterministic JS, right after routing (`src/escalate-request.js`): confidence
+   < 0.7, untrusted classification, keywords, Incident/Outage, billing error > $500.
+   Overrides `queue` with `Escalation` and keeps the routed one as `standard_queue`.
+6. Structured output: LLM summary, then one JSON record per request in `output/records/`
+
+The spec numbers escalation as step 6; it runs before the summary so the record is built once.
 
 ## Design rules
 
@@ -33,6 +37,7 @@ docker compose up -d                       # start n8n at http://localhost:5678
 docker compose logs -f n8n                 # follow n8n logs
 node scripts/send-samples.mjs              # POST samples/requests.json to the published webhook
 node scripts/send-samples.mjs --test       # same, to the editor's test webhook
+node scripts/send-samples.mjs samples/extra-requests.json   # two extras that show escalation rules
 node scripts/collect-output.mjs            # merge output/records/*.json into output/records.json
 node scripts/sync-workflow.mjs             # copy src/ into the workflow's Code nodes
 node --test                                # run unit tests in src/

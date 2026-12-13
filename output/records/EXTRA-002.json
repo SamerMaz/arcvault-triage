@@ -1,0 +1,55 @@
+{
+  "id": "EXTRA-002",
+  "received_at": "2026-12-13T15:05:25.602Z",
+  "source": "Support Portal",
+  "message": "We were charged $2,150 on invoice #9034 but our plan is $1,400/month. Please correct the invoice and refund the difference.",
+  "classification": {
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "reason": "The message reports an overcharge on an invoice and asks for correction and refund, which is a billing issue; priority is medium as it concerns a disputed charge."
+  },
+  "enrichment": {
+    "core_issue": "The customer was charged $2,150 on invoice 9034 instead of the $1,400 monthly plan and requests a corrected invoice and refund.",
+    "identifiers": [
+      {
+        "type": "invoice_number",
+        "value": "9034"
+      }
+    ],
+    "amounts": [
+      {
+        "label": "charged",
+        "value": 2150
+      },
+      {
+        "label": "expected",
+        "value": 1400
+      }
+    ],
+    "urgency": "Medium",
+    "urgency_evidence": ""
+  },
+  "routing": {
+    "queue": "Escalation",
+    "standard_queue": "Billing",
+    "rule": "category:Billing Issue",
+    "reason": "Billing Issue requests go to Billing"
+  },
+  "escalation": {
+    "flagged": true,
+    "reasons": [
+      {
+        "rule": "billing:amount_over_500",
+        "detail": "Billing error of $750 (charged $2,150, expected $1,400) is over $500"
+      }
+    ]
+  },
+  "summary": "The customer reports they were charged $2,150 on invoice #9034 but their plan is $1,400/month. They ask ArcVault to correct the invoice and refund the difference.",
+  "checks": {
+    "classification_valid": true,
+    "enrichment_valid": true,
+    "summary_valid": true,
+    "issues": []
+  }
+}

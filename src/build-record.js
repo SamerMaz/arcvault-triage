@@ -33,8 +33,13 @@ function buildRecord(raw) {
     },
     routing: {
       queue: input.queue ?? null,
+      standard_queue: input.standard_queue ?? null,
       rule: input.routing_rule ?? null,
       reason: input.routing_reason ?? '',
+    },
+    escalation: {
+      flagged: input.escalated === true,
+      reasons: list(input.escalation_reasons),
     },
     summary: input.summary ?? '',
     checks: {

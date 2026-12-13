@@ -1,0 +1,311 @@
+[
+  {
+    "id": "ARC-001",
+    "received_at": "2026-12-13T15:02:25.069Z",
+    "source": "Email",
+    "message": "Hi, I tried logging in this morning and keep getting a 403 error. My account is arcvault.io/user/jsmith. This started after your update last Tuesday.",
+    "classification": {
+      "category": "Bug Report",
+      "priority": "High",
+      "confidence": 0.95,
+      "reason": "The user cannot log in and receives a 403 error after an update, indicating a bug affecting a single account."
+    },
+    "enrichment": {
+      "core_issue": "The user is unable to log in and receives a 403 error.",
+      "identifiers": [
+        {
+          "type": "account_id",
+          "value": "arcvault.io/user/jsmith"
+        },
+        {
+          "type": "error_code",
+          "value": "403"
+        }
+      ],
+      "amounts": [],
+      "urgency": "High",
+      "urgency_evidence": "keep getting a 403 error"
+    },
+    "routing": {
+      "queue": "Engineering",
+      "standard_queue": "Engineering",
+      "rule": "category:Bug Report",
+      "reason": "Bug Report requests go to Engineering"
+    },
+    "escalation": {
+      "flagged": false,
+      "reasons": []
+    },
+    "summary": "The customer reports a 403 error when logging in to account arcvault.io/user/jsmith this morning. They note it started after your update last Tuesday.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "ARC-002",
+    "received_at": "2026-12-13T15:02:55.130Z",
+    "source": "Web Form",
+    "message": "We'd love to see a bulk export feature for our audit logs. We're a compliance-heavy org and this would save us hours every month.",
+    "classification": {
+      "category": "Feature Request",
+      "priority": "Low",
+      "confidence": 0.95,
+      "reason": "The customer is asking for a new bulk export capability for audit logs, which is a feature request with low urgency."
+    },
+    "enrichment": {
+      "core_issue": "Customer requests a bulk export feature for audit logs.",
+      "identifiers": [],
+      "amounts": [],
+      "urgency": "Low",
+      "urgency_evidence": ""
+    },
+    "routing": {
+      "queue": "Product",
+      "standard_queue": "Product",
+      "rule": "category:Feature Request",
+      "reason": "Feature Request requests go to Product"
+    },
+    "escalation": {
+      "flagged": false,
+      "reasons": []
+    },
+    "summary": "The customer requests a bulk export feature for their audit logs. They say they are a compliance-heavy organization and the feature would save them hours each month.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "ARC-003",
+    "received_at": "2026-12-13T15:03:25.185Z",
+    "source": "Support Portal",
+    "message": "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month. Can someone look into this?",
+    "classification": {
+      "category": "Billing Issue",
+      "priority": "Medium",
+      "confidence": 0.96,
+      "reason": "The message reports an overcharge on an invoice, which is a billing issue, and since it’s a disputed charge it receives medium priority."
+    },
+    "enrichment": {
+      "core_issue": "The invoice shows a charge higher than the contract rate.",
+      "identifiers": [
+        {
+          "type": "invoice_number",
+          "value": "8821"
+        }
+      ],
+      "amounts": [
+        {
+          "label": "charged",
+          "value": 1240
+        },
+        {
+          "label": "expected",
+          "value": 980
+        }
+      ],
+      "urgency": "Medium",
+      "urgency_evidence": ""
+    },
+    "routing": {
+      "queue": "Billing",
+      "standard_queue": "Billing",
+      "rule": "category:Billing Issue",
+      "reason": "Billing Issue requests go to Billing"
+    },
+    "escalation": {
+      "flagged": false,
+      "reasons": []
+    },
+    "summary": "The customer reports that invoice #8821 shows a charge of $1,240 but their contract rate is $980/month. They ask ArcVault to look into this.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "ARC-004",
+    "received_at": "2026-12-13T15:03:55.227Z",
+    "source": "Email",
+    "message": "I'm not sure if this is the right place to ask, but is there a way to set up SSO with Okta? We're evaluating switching our auth provider.",
+    "classification": {
+      "category": "Technical Question",
+      "priority": "Low",
+      "confidence": 0.96,
+      "reason": "The user is asking whether SSO with Okta can be set up, which is a technical question and has low priority."
+    },
+    "enrichment": {
+      "core_issue": "Customer wants to know how to set up SSO with Okta.",
+      "identifiers": [
+        {
+          "type": "other",
+          "value": "Okta"
+        }
+      ],
+      "amounts": [],
+      "urgency": "Low",
+      "urgency_evidence": ""
+    },
+    "routing": {
+      "queue": "Support",
+      "standard_queue": "Support",
+      "rule": "category:Technical Question",
+      "reason": "Technical Question requests go to Support"
+    },
+    "escalation": {
+      "flagged": false,
+      "reasons": []
+    },
+    "summary": "The customer asks whether SSO can be set up with Okta. They are evaluating switching their authentication provider.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "ARC-005",
+    "received_at": "2026-12-13T15:04:25.292Z",
+    "source": "Web Form",
+    "message": "Your dashboard stopped loading for us around 2pm EST. Checked our end — it's definitely on yours. Multiple users affected.",
+    "classification": {
+      "category": "Incident/Outage",
+      "priority": "High",
+      "confidence": 0.96,
+      "reason": "Dashboard not loading for multiple users indicates an incident/outage, high priority."
+    },
+    "enrichment": {
+      "core_issue": "The dashboard stopped loading for multiple users.",
+      "identifiers": [],
+      "amounts": [],
+      "urgency": "High",
+      "urgency_evidence": "Multiple users affected."
+    },
+    "routing": {
+      "queue": "Escalation",
+      "standard_queue": "Engineering",
+      "rule": "category:Incident/Outage",
+      "reason": "Incident/Outage requests go to Engineering"
+    },
+    "escalation": {
+      "flagged": true,
+      "reasons": [
+        {
+          "rule": "category:incident",
+          "detail": "Classified as Incident/Outage"
+        }
+      ]
+    },
+    "summary": "The customer reports their dashboard stopped loading around 2pm EST and believes the issue is on ArcVault's side. Multiple users are affected. They request that the problem be investigated and resolved.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "EXTRA-001",
+    "received_at": "2026-12-13T15:04:55.540Z",
+    "source": "Email",
+    "message": "Hi, following up on what we discussed last week. Things still aren't right on our side. Can someone get back to me?",
+    "classification": {
+      "category": "Bug Report",
+      "priority": "Medium",
+      "confidence": 0.55,
+      "reason": "The vague follow‑up suggests a single‑user problem that is not clearly defined, fitting best as a Bug Report with medium impact."
+    },
+    "enrichment": {
+      "core_issue": "The customer reports that issues discussed previously are still unresolved.",
+      "identifiers": [],
+      "amounts": [],
+      "urgency": "Medium",
+      "urgency_evidence": ""
+    },
+    "routing": {
+      "queue": "Escalation",
+      "standard_queue": "Triage",
+      "rule": "fallback:low_confidence",
+      "reason": "Confidence 0.55 is below 0.70, sent to Triage for manual sorting"
+    },
+    "escalation": {
+      "flagged": true,
+      "reasons": [
+        {
+          "rule": "confidence:low",
+          "detail": "Confidence 0.55 is below 0.70"
+        }
+      ]
+    },
+    "summary": "The customer reports that issues discussed last week are still not resolved on their side. They ask for someone to get back to them, but provide no specific details about the problem, leaving the exact symptom and affected components unclear.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "EXTRA-002",
+    "received_at": "2026-12-13T15:05:25.602Z",
+    "source": "Support Portal",
+    "message": "We were charged $2,150 on invoice #9034 but our plan is $1,400/month. Please correct the invoice and refund the difference.",
+    "classification": {
+      "category": "Billing Issue",
+      "priority": "Medium",
+      "confidence": 0.95,
+      "reason": "The message reports an overcharge on an invoice and asks for correction and refund, which is a billing issue; priority is medium as it concerns a disputed charge."
+    },
+    "enrichment": {
+      "core_issue": "The customer was charged $2,150 on invoice 9034 instead of the $1,400 monthly plan and requests a corrected invoice and refund.",
+      "identifiers": [
+        {
+          "type": "invoice_number",
+          "value": "9034"
+        }
+      ],
+      "amounts": [
+        {
+          "label": "charged",
+          "value": 2150
+        },
+        {
+          "label": "expected",
+          "value": 1400
+        }
+      ],
+      "urgency": "Medium",
+      "urgency_evidence": ""
+    },
+    "routing": {
+      "queue": "Escalation",
+      "standard_queue": "Billing",
+      "rule": "category:Billing Issue",
+      "reason": "Billing Issue requests go to Billing"
+    },
+    "escalation": {
+      "flagged": true,
+      "reasons": [
+        {
+          "rule": "billing:amount_over_500",
+          "detail": "Billing error of $750 (charged $2,150, expected $1,400) is over $500"
+        }
+      ]
+    },
+    "summary": "The customer reports they were charged $2,150 on invoice #9034 but their plan is $1,400/month. They ask ArcVault to correct the invoice and refund the difference.",
+    "checks": {
+      "classification_valid": true,
+      "enrichment_valid": true,
+      "summary_valid": true,
+      "issues": []
+    }
+  }
+]

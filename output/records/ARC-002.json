@@ -1,0 +1,36 @@
+{
+  "id": "ARC-002",
+  "received_at": "2026-12-13T15:02:55.130Z",
+  "source": "Web Form",
+  "message": "We'd love to see a bulk export feature for our audit logs. We're a compliance-heavy org and this would save us hours every month.",
+  "classification": {
+    "category": "Feature Request",
+    "priority": "Low",
+    "confidence": 0.95,
+    "reason": "The customer is asking for a new bulk export capability for audit logs, which is a feature request with low urgency."
+  },
+  "enrichment": {
+    "core_issue": "Customer requests a bulk export feature for audit logs.",
+    "identifiers": [],
+    "amounts": [],
+    "urgency": "Low",
+    "urgency_evidence": ""
+  },
+  "routing": {
+    "queue": "Product",
+    "standard_queue": "Product",
+    "rule": "category:Feature Request",
+    "reason": "Feature Request requests go to Product"
+  },
+  "escalation": {
+    "flagged": false,
+    "reasons": []
+  },
+  "summary": "The customer requests a bulk export feature for their audit logs. They say they are a compliance-heavy organization and the feature would save them hours each month.",
+  "checks": {
+    "classification_valid": true,
+    "enrichment_valid": true,
+    "summary_valid": true,
+    "issues": []
+  }
+}

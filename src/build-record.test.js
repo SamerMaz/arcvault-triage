@@ -24,8 +24,11 @@ const working = {
   enrichment_valid: true,
   enrichment_issues: [],
   queue: 'Billing',
+  standard_queue: 'Billing',
   routing_rule: 'category:Billing Issue',
   routing_reason: 'Billing Issue requests go to Billing',
+  escalated: false,
+  escalation_reasons: [],
   summary: 'Invoice #8821 charges $1,240. The contract rate is $980/month.',
   summary_valid: true,
   summary_issues: [],
@@ -41,6 +44,7 @@ test('groups the working fields into one block per step, in a fixed order', () =
     'classification',
     'enrichment',
     'routing',
+    'escalation',
     'summary',
     'checks',
   ]);
@@ -54,9 +58,11 @@ test('groups the working fields into one block per step, in a fixed order', () =
   assert.deepEqual(record.enrichment.amounts, working.amounts);
   assert.deepEqual(record.routing, {
     queue: 'Billing',
+    standard_queue: 'Billing',
     rule: 'category:Billing Issue',
     reason: 'Billing Issue requests go to Billing',
   });
+  assert.deepEqual(record.escalation, { flagged: false, reasons: [] });
   assert.equal(record.summary, working.summary);
   assert.deepEqual(record.checks, {
     classification_valid: true,
@@ -78,6 +84,14 @@ test('collects the issues of every step in order', () => {
   assert.deepEqual(record.checks.issues, ['classification call failed: Rate limit reached', 'missing summary']);
 });
 
+test('an escalated record shows the escalation queue, the standard queue and the reasons', () => {
+  const reasons = [{ rule: 'billing:amount_over_500', detail: 'Billing error of $750 is over $500' }];
+  const record = buildRecord({ ...working, queue: 'Escalation', escalated: true, escalation_reasons: reasons });
+  assert.equal(record.routing.queue, 'Escalation');
+  assert.equal(record.routing.standard_queue, 'Billing');
+  assert.deepEqual(record.escalation, { flagged: true, reasons });
+});
+
 test('missing input still gives a complete record with every check failed', () => {
   for (const raw of [undefined, null, 'text', {}]) {
     const record = buildRecord(raw);
@@ -85,6 +99,7 @@ test('missing input still gives a complete record with every check failed', () =
     assert.equal(record.classification.category, null);
     assert.deepEqual(record.enrichment.identifiers, []);
     assert.equal(record.routing.queue, null);
+    assert.deepEqual(record.escalation, { flagged: false, reasons: [] });
     assert.deepEqual(record.checks, {
       classification_valid: false,
       enrichment_valid: false,

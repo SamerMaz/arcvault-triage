@@ -1,0 +1,41 @@
+{
+  "id": "EXTRA-001",
+  "received_at": "2026-12-13T15:04:55.540Z",
+  "source": "Email",
+  "message": "Hi, following up on what we discussed last week. Things still aren't right on our side. Can someone get back to me?",
+  "classification": {
+    "category": "Bug Report",
+    "priority": "Medium",
+    "confidence": 0.55,
+    "reason": "The vague follow‑up suggests a single‑user problem that is not clearly defined, fitting best as a Bug Report with medium impact."
+  },
+  "enrichment": {
+    "core_issue": "The customer reports that issues discussed previously are still unresolved.",
+    "identifiers": [],
+    "amounts": [],
+    "urgency": "Medium",
+    "urgency_evidence": ""
+  },
+  "routing": {
+    "queue": "Escalation",
+    "standard_queue": "Triage",
+    "rule": "fallback:low_confidence",
+    "reason": "Confidence 0.55 is below 0.70, sent to Triage for manual sorting"
+  },
+  "escalation": {
+    "flagged": true,
+    "reasons": [
+      {
+        "rule": "confidence:low",
+        "detail": "Confidence 0.55 is below 0.70"
+      }
+    ]
+  },
+  "summary": "The customer reports that issues discussed last week are still not resolved on their side. They ask for someone to get back to them, but provide no specific details about the problem, leaving the exact symptom and affected components unclear.",
+  "checks": {
+    "classification_valid": true,
+    "enrichment_valid": true,
+    "summary_valid": true,
+    "issues": []
+  }
+}

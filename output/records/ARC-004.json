@@ -1,0 +1,41 @@
+{
+  "id": "ARC-004",
+  "received_at": "2026-12-13T15:03:55.227Z",
+  "source": "Email",
+  "message": "I'm not sure if this is the right place to ask, but is there a way to set up SSO with Okta? We're evaluating switching our auth provider.",
+  "classification": {
+    "category": "Technical Question",
+    "priority": "Low",
+    "confidence": 0.96,
+    "reason": "The user is asking whether SSO with Okta can be set up, which is a technical question and has low priority."
+  },
+  "enrichment": {
+    "core_issue": "Customer wants to know how to set up SSO with Okta.",
+    "identifiers": [
+      {
+        "type": "other",
+        "value": "Okta"
+      }
+    ],
+    "amounts": [],
+    "urgency": "Low",
+    "urgency_evidence": ""
+  },
+  "routing": {
+    "queue": "Support",
+    "standard_queue": "Support",
+    "rule": "category:Technical Question",
+    "reason": "Technical Question requests go to Support"
+  },
+  "escalation": {
+    "flagged": false,
+    "reasons": []
+  },
+  "summary": "The customer asks whether SSO can be set up with Okta. They are evaluating switching their authentication provider.",
+  "checks": {
+    "classification_valid": true,
+    "enrichment_valid": true,
+    "summary_valid": true,
+    "issues": []
+  }
+}

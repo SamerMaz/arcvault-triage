@@ -37,8 +37,8 @@ first step that fails and report its output.
 
 ## What to report
 
-One row per request: id, category, priority, confidence, queue, and whether every
-`*_valid` flag is true. Call out any record that is missing or stale, any flag that is
+One row per request: id, category, priority, confidence, queue, standard queue, the
+escalation rules that fired, and whether every `*_valid` flag is true. Call out any record that is missing or stale, any flag that is
 false, and any value that changed from the baseline (or say there was no baseline). Say
 so plainly if a step was skipped.
 

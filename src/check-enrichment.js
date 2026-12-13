@@ -66,6 +66,9 @@ function checkEnrichment(raw, message, llmError) {
     const label = AMOUNT_LABELS.includes(item.label) ? item.label : 'other';
     if (!amounts.some((kept) => kept.label === label && kept.value === value)) amounts.push({ label, value });
   }
+  for (const value of new Set(money)) {
+    if (!amounts.some((kept) => kept.value === value)) issues.push(`amount in message was not extracted: ${value}`);
+  }
 
   const urgency = URGENCIES.includes(input.urgency) ? input.urgency : null;
   if (!urgency) issues.push(`invalid urgency: ${JSON.stringify(input.urgency)}`);

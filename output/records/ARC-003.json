@@ -1,0 +1,50 @@
+{
+  "id": "ARC-003",
+  "received_at": "2026-12-13T15:03:25.185Z",
+  "source": "Support Portal",
+  "message": "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month. Can someone look into this?",
+  "classification": {
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.96,
+    "reason": "The message reports an overcharge on an invoice, which is a billing issue, and since it’s a disputed charge it receives medium priority."
+  },
+  "enrichment": {
+    "core_issue": "The invoice shows a charge higher than the contract rate.",
+    "identifiers": [
+      {
+        "type": "invoice_number",
+        "value": "8821"
+      }
+    ],
+    "amounts": [
+      {
+        "label": "charged",
+        "value": 1240
+      },
+      {
+        "label": "expected",
+        "value": 980
+      }
+    ],
+    "urgency": "Medium",
+    "urgency_evidence": ""
+  },
+  "routing": {
+    "queue": "Billing",
+    "standard_queue": "Billing",
+    "rule": "category:Billing Issue",
+    "reason": "Billing Issue requests go to Billing"
+  },
+  "escalation": {
+    "flagged": false,
+    "reasons": []
+  },
+  "summary": "The customer reports that invoice #8821 shows a charge of $1,240 but their contract rate is $980/month. They ask ArcVault to look into this.",
+  "checks": {
+    "classification_valid": true,
+    "enrichment_valid": true,
+    "summary_valid": true,
+    "issues": []
+  }
+}
