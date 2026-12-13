@@ -10,7 +10,11 @@ function srcWithoutExports(file) {
   return src.replace(/\nmodule\.exports[^\n]*\n?$/, '').trimEnd();
 }
 
-const copies = { 'Check Classification': 'check-classification.js', 'Check Enrichment': 'check-enrichment.js' };
+const copies = {
+  'Check Classification': 'check-classification.js',
+  'Check Enrichment': 'check-enrichment.js',
+  'Route Request': 'route-request.js',
+};
 
 for (const [nodeName, file] of Object.entries(copies)) {
   test(`${nodeName} node holds an exact copy of src/${file}`, () => {

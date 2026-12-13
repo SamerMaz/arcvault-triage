@@ -167,6 +167,20 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const IDENTIFIER_TYPES = ['account_id', 'invoice_number', 'error_code', 'other'];\nconst AMOUNT_LABELS = ['charged', 'expected', 'other'];\nconst URGENCIES = ['Low', 'Medium', 'High'];\n\n// Models often swap straight quotes and hyphens for typographic ones when they copy text.\nfunction normalizeText(value) {\n  return String(value ?? '')\n    .normalize('NFKC')\n    .toLowerCase()\n    .replace(/[\\u2018\\u2019]/g, \"'\")\n    .replace(/[\\u201C\\u201D]/g, '\"')\n    .replace(/[\\u2010-\\u2015\\u2212]/g, '-')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\n// True only when needle sits in haystack as whole words: \"88\" is not found in \"8821\".\nfunction foundAsToken(haystack, needle) {\n  if (!needle) return false;\n  for (let i = haystack.indexOf(needle); i !== -1; i = haystack.indexOf(needle, i + 1)) {\n    const before = haystack[i - 1] ?? ' ';\n    const after = haystack[i + needle.length] ?? ' ';\n    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;\n  }\n  return false;\n}\n\n// Only numbers written as money count: \"$1,240\" or \"980 USD\", not an invoice or error number.\nfunction moneyInText(text) {\n  const pattern = /[$\\u20AC\\u00A3]\\s?(\\d[\\d,]*(?:\\.\\d+)?)|(\\d[\\d,]*(?:\\.\\d+)?)\\s?(?:usd|eur|gbp|dollars?|euros?|pounds?)\\b/g;\n  return [...text.matchAll(pattern)].map((m) => Number((m[1] ?? m[2]).replace(/,/g, '')));\n}\n\n// Anything the model claims to have extracted must literally appear in the message.\n// Values that do not are dropped and reported, so an invented ID never reaches a queue.\nfunction checkEnrichment(raw, message, llmError) {\n  const input = raw && typeof raw === 'object' ? raw : {};\n  const haystack = normalizeText(message);\n  const issues = [];\n  if (llmError) issues.push(`enrichment call failed: ${llmError.message ?? llmError}`);\n\n  const coreIssue = typeof input.core_issue === 'string' ? input.core_issue.trim() : '';\n  if (!coreIssue) issues.push('missing core_issue');\n\n  const identifiers = [];\n  if (!Array.isArray(input.identifiers)) issues.push('identifiers is not a list');\n  for (const item of Array.isArray(input.identifiers) ? input.identifiers : []) {\n    const value = typeof item?.value === 'string' ? item.value.trim() : '';\n    if (value.length < 2 || !foundAsToken(haystack, normalizeText(value))) {\n      issues.push(`identifier not found in message: ${JSON.stringify(item?.value)}`);\n      continue;\n    }\n    const type = IDENTIFIER_TYPES.includes(item.type) ? item.type : 'other';\n    if (!identifiers.some((kept) => kept.type === type && kept.value === value)) identifiers.push({ type, value });\n  }\n\n  const amounts = [];\n  const money = moneyInText(haystack);\n  if (!Array.isArray(input.amounts)) issues.push('amounts is not a list');\n  for (const item of Array.isArray(input.amounts) ? input.amounts : []) {\n    const value = item?.value;\n    if (typeof value !== 'number' || !money.includes(value)) {\n      issues.push(`amount not found in message: ${JSON.stringify(value)}`);\n      continue;\n    }\n    const label = AMOUNT_LABELS.includes(item.label) ? item.label : 'other';\n    if (!amounts.some((kept) => kept.label === label && kept.value === value)) amounts.push({ label, value });\n  }\n\n  const urgency = URGENCIES.includes(input.urgency) ? input.urgency : null;\n  if (!urgency) issues.push(`invalid urgency: ${JSON.stringify(input.urgency)}`);\n\n  let evidence = typeof input.urgency_evidence === 'string' ? input.urgency_evidence.trim() : '';\n  if (evidence && !foundAsToken(haystack, normalizeText(evidence))) {\n    issues.push(`urgency evidence is not a quote from the message: ${JSON.stringify(evidence)}`);\n    evidence = '';\n  }\n  if (!evidence && urgency === 'High') issues.push('urgency High has no supporting quote');\n\n  return {\n    core_issue: coreIssue,\n    identifiers,\n    amounts,\n    urgency,\n    urgency_evidence: evidence,\n    enrichment_valid: issues.length === 0,\n    enrichment_issues: issues,\n  };\n}\n\nconst record = $('Check Classification').item.json;\nreturn { json: { ...record, ...checkEnrichment($json.output, record.message, $json.error) } };"
       }
+    },
+    {
+      "id": "c7a2d8b3-4e5f-4a6b-8c9d-2b3c4d5e6f08",
+      "name": "Route Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const QUEUES = {\n  'Bug Report': 'Engineering',\n  'Incident/Outage': 'Engineering',\n  'Feature Request': 'Product',\n  'Billing Issue': 'Billing',\n  'Technical Question': 'Support',\n};\nconst FALLBACK_QUEUE = 'Triage';\nconst CONFIDENCE_THRESHOLD = 0.7;\n\nfunction routeRequest(record) {\n  const input = record && typeof record === 'object' ? record : {};\n  const fallback = (rule, reason) => ({\n    queue: FALLBACK_QUEUE,\n    routing_rule: `fallback:${rule}`,\n    routing_reason: `${reason}, sent to ${FALLBACK_QUEUE} for manual sorting`,\n  });\n\n  if (input.classification_valid !== true) return fallback('invalid_classification', 'Classification failed its check');\n\n  const confidence = input.confidence;\n  if (typeof confidence !== 'number' || Number.isNaN(confidence)) {\n    return fallback('invalid_classification', 'Confidence is not a number');\n  }\n  if (confidence < CONFIDENCE_THRESHOLD) {\n    return fallback(\n      'low_confidence',\n      `Confidence ${confidence} is below ${CONFIDENCE_THRESHOLD.toFixed(2)}`,\n    );\n  }\n\n  const queue = Object.hasOwn(QUEUES, input.category) ? QUEUES[input.category] : null;\n  if (!queue) return fallback('unknown_category', `No queue is mapped to category ${JSON.stringify(input.category)}`);\n\n  return {\n    queue,\n    routing_rule: `category:${input.category}`,\n    routing_reason: `${input.category} requests go to ${queue}`,\n  };\n}\n\nreturn { json: { ...$json, ...routeRequest($json) } };"
+      }
     }
   ],
   "connections": {
@@ -258,6 +272,17 @@
           {
             "node": "Enrich Request",
             "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Route Request",
+            "type": "main",
             "index": 0
           }
         ]
