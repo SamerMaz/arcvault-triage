@@ -125,7 +125,7 @@ and how each was caught.
 
 ## Tooling: sync script, hook and /redeploy skill
 
-Found by `/code-review` on the tooling commit (69d9810), before it was relied on.
+Found by `/code-review` on the tooling commit, before it was relied on.
 
 - **The sync script could cut the glue out of a node.** It rebuilt each Code node from the
   `src/` file plus whatever followed the marker comment. A node with no marker, or nothing after
