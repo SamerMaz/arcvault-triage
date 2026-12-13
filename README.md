@@ -19,6 +19,8 @@ come from the assignment.
 
 ## How it works
 
+![The workflow on the n8n canvas](docs/images/workflow.png)
+
 ```
 Webhook -> Normalize -> Classify (LLM) -> Check -> Enrich (LLM) -> Check
         -> Route (JS) -> Escalate (JS) -> Summarize (LLM) -> Check -> Build Record -> Write file
