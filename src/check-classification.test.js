@@ -54,3 +54,16 @@ test('missing or non-object input is invalid on every field', () => {
     assert.equal(result.classification_reason, '');
   }
 });
+
+test('a failed LLM call is named as the cause, not hidden behind field errors', () => {
+  const result = checkClassification(undefined, { message: 'Rate limit reached' });
+  assert.equal(result.classification_valid, false);
+  assert.equal(result.confidence, 0);
+  assert.equal(result.classification_issues[0], 'classification call failed: Rate limit reached');
+});
+
+test('an LLM error invalidates the record even if the output looks complete', () => {
+  const result = checkClassification(good, 'timeout');
+  assert.equal(result.classification_valid, false);
+  assert.equal(result.confidence, 0);
+});

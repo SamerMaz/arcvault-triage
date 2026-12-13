@@ -59,9 +59,33 @@ test('an inherited property name is not treated as a category', () => {
   assert.equal(routeRequest(classified({ category: 'constructor' })).queue, FALLBACK_QUEUE);
 });
 
-test('a missing or non-numeric confidence goes to Triage', () => {
-  assert.equal(routeRequest(classified({ confidence: undefined })).queue, FALLBACK_QUEUE);
-  assert.equal(routeRequest(classified({ confidence: '0.9' })).queue, FALLBACK_QUEUE);
+test('a failed classification names its first issue in the reason', () => {
+  const result = routeRequest(
+    classified({ classification_valid: false, classification_issues: ['classification call failed: Rate limit reached'] }),
+  );
+  assert.equal(
+    result.routing_reason,
+    'Classification failed its check (classification call failed: Rate limit reached), sent to Triage for manual sorting',
+  );
+});
+
+for (const confidence of [undefined, '0.9', NaN, Infinity, 95, 1.5, -0.1]) {
+  test(`confidence ${String(confidence)} goes to Triage as invalid_confidence`, () => {
+    const result = routeRequest(classified({ confidence }));
+    assert.equal(result.queue, FALLBACK_QUEUE);
+    assert.equal(result.routing_rule, 'fallback:invalid_confidence');
+  });
+}
+
+test('confidence of exactly 0 and 1 are valid values', () => {
+  assert.equal(routeRequest(classified({ confidence: 0 })).routing_rule, 'fallback:low_confidence');
+  assert.equal(routeRequest(classified({ confidence: 1 })).queue, 'Engineering');
+});
+
+test('a category that is not a string never matches a queue', () => {
+  const result = routeRequest(classified({ category: ['Bug Report'] }));
+  assert.equal(result.queue, FALLBACK_QUEUE);
+  assert.equal(result.routing_rule, 'fallback:unknown_category');
 });
 
 test('empty input goes to Triage instead of throwing', () => {

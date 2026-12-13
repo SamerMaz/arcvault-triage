@@ -50,3 +50,22 @@ and how each was caught.
   message is calm: "Can someone look into this?"), and the check marked a correct record
   invalid. Caught on the first real run. Fixed: only High urgency needs a quote, and the
   prompt now says to leave it empty rather than force one.
+
+## Step 4: Routing
+
+- **A failed classification call was hidden, and routing made it worse.** The gap knowingly left
+  in step 3 (Check Classification ignored the LLM node's error) meant a rate-limited call showed
+  up as `invalid category: undefined`, and the new Triage reason said only "Classification failed
+  its check". Caught by `/code-review`. Fixed: the node passes the error on, the first issue is
+  `classification call failed: <reason>`, and the routing reason quotes that first issue.
+- **A comment described routing that no longer existed.** `checkClassification()` said invalid
+  records reach the "low-confidence fallback". Routing checks `classification_valid` first and
+  labels them `fallback:invalid_classification`, so anything filtering on
+  `fallback:low_confidence` (such as step 6) would have missed them. Caught by `/code-review`.
+  Fixed the comment.
+- **Two different failures shared one rule label, and bad confidence values slipped through.**
+  A non-numeric confidence was labelled `fallback:invalid_classification`, the same as a failed
+  check, and a value like `95` (a percentage) or a category passed as a list still routed
+  normally. None is reachable through Check Classification today. Caught by `/code-review`.
+  Fixed: confidence must be a number from 0 to 1 or the record goes to Triage as
+  `fallback:invalid_confidence`, and a category must be a string. Tests pin each label.

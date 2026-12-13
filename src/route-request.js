@@ -16,11 +16,14 @@ function routeRequest(record) {
     routing_reason: `${reason}, sent to ${FALLBACK_QUEUE} for manual sorting`,
   });
 
-  if (input.classification_valid !== true) return fallback('invalid_classification', 'Classification failed its check');
+  if (input.classification_valid !== true) {
+    const cause = Array.isArray(input.classification_issues) ? input.classification_issues[0] : null;
+    return fallback('invalid_classification', `Classification failed its check${cause ? ` (${cause})` : ''}`);
+  }
 
   const confidence = input.confidence;
-  if (typeof confidence !== 'number' || Number.isNaN(confidence)) {
-    return fallback('invalid_classification', 'Confidence is not a number');
+  if (typeof confidence !== 'number' || !(confidence >= 0 && confidence <= 1)) {
+    return fallback('invalid_confidence', `Confidence ${JSON.stringify(confidence)} is not a number between 0 and 1`);
   }
   if (confidence < CONFIDENCE_THRESHOLD) {
     return fallback(
@@ -29,7 +32,8 @@ function routeRequest(record) {
     );
   }
 
-  const queue = Object.hasOwn(QUEUES, input.category) ? QUEUES[input.category] : null;
+  const known = typeof input.category === 'string' && Object.hasOwn(QUEUES, input.category);
+  const queue = known ? QUEUES[input.category] : null;
   if (!queue) return fallback('unknown_category', `No queue is mapped to category ${JSON.stringify(input.category)}`);
 
   return {
