@@ -179,3 +179,17 @@ Found by `/code-review` on the tooling commit (69d9810), before it was relied on
   expected pair, the largest amount is used (agreed, and safe: a human looks), but the reason
   read "Billing error of $1,240". Caught by `/code-review`. Fixed: the reason now says "Largest
   amount in the message" and that there was no pair to compare.
+- **Summaries change between runs, and one run repeated itself.** Running `/redeploy` twice on
+  the same workflow gave the same category, priority, queue and escalation for all seven
+  requests (one confidence moved from 0.96 to 0.95), but six of seven summaries were worded
+  differently, although the model runs at temperature 0. In the second run the summary for
+  sample 1 said "which started after the update last Tuesday. They attribute the issue to the
+  update last Tuesday": the same fact twice, which the prompt forbids and `checkSummary()`
+  cannot detect. Caught by comparing the run with the previous one, as the skill requires.
+  Not fixed: the committed records are from the first run. This is the reason every decision
+  field (queue, escalation) is computed in code and only the summary is free text.
+- **Claude ran the deploy by hand instead of using the skill.** For the first two deploys of
+  this step it followed the steps of `/redeploy` without invoking it, skipped the comparison
+  with the previous run, and the skill did not send the extra samples. Caught when asked
+  directly whether the skill had been used. Fixed: the skill now sends the extras, and it was
+  run for real, which is how the entry above was found.

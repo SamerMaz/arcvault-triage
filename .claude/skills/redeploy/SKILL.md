@@ -24,11 +24,14 @@ first step that fails and report its output.
 
 4. **Take a baseline.** Read `output/records.json` if it exists: it is the previous run,
    and the next steps overwrite it. Note the current UTC time as the start of this run.
-5. **Send the samples.** `node scripts/send-samples.mjs` posts all five, 30 seconds apart
+5. **Send the samples.** `node scripts/send-samples.mjs` posts the five samples, 30 seconds apart
    (Groq's free tier allows 8,000 tokens a minute, and a request costs three LLM calls).
    Run it in the background. It retries the 404 that the webhook gives for about 10
    seconds after a publish, and exits non-zero unless every request got a 2xx: check for
    five 200s. To try one request, pass a file holding a one-item array.
+   Wait 30 seconds, then send the two extras the same way:
+   `node scripts/send-samples.mjs samples/extra-requests.json`. They show the
+   low-confidence and billing escalation rules, which none of the five samples trigger.
 6. **Collect and read the results.** The webhook answers "Workflow was started" at once,
    so a 200 does not prove the run worked. Give the last request about 20 seconds, run
    `node scripts/collect-output.mjs`, then read `output/records.json`. A record belongs
