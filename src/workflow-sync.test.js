@@ -10,11 +10,15 @@ function srcWithoutExports(file) {
   return src.replace(/\nmodule\.exports[^\n]*\n?$/, '').trimEnd();
 }
 
-test('Check Classification node holds an exact copy of src/check-classification.js', () => {
-  const node = workflow.nodes.find((n) => n.name === 'Check Classification');
-  assert.ok(node, 'node "Check Classification" missing from workflow');
-  assert.ok(
-    node.parameters.jsCode.includes(srcWithoutExports('check-classification.js')),
-    'workflow copy differs from src/check-classification.js: re-sync it',
-  );
-});
+const copies = { 'Check Classification': 'check-classification.js', 'Check Enrichment': 'check-enrichment.js' };
+
+for (const [nodeName, file] of Object.entries(copies)) {
+  test(`${nodeName} node holds an exact copy of src/${file}`, () => {
+    const node = workflow.nodes.find((n) => n.name === nodeName);
+    assert.ok(node, `node "${nodeName}" missing from workflow`);
+    assert.ok(
+      node.parameters.jsCode.includes(srcWithoutExports(file)),
+      `workflow copy differs from src/${file}: re-sync it`,
+    );
+  });
+}

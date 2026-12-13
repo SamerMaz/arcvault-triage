@@ -1,4 +1,4 @@
-// Usage: node scripts/send-samples.mjs [--test] [file]
+// Usage: node scripts/send-samples.mjs [--test] [--gap=seconds] [file]
 // --test targets the editor's "Listen for test event" URL instead of the published one.
 import { readFile } from 'node:fs/promises';
 
@@ -8,8 +8,14 @@ const file = args.find((a) => !a.startsWith('--')) ?? new URL('../samples/reques
 const base = process.env.N8N_URL ?? 'http://localhost:5678';
 const url = `${base}/${test ? 'webhook-test' : 'webhook'}/arcvault-intake`;
 
+// Each request costs two LLM calls (~2,300 tokens) against Groq's free 8,000 tokens/minute,
+// so requests are spaced out. Override with --gap=<seconds>.
+const gapArg = args.find((a) => a.startsWith('--gap='));
+const gapMs = (gapArg ? Number(gapArg.slice(6)) : 20) * 1000;
+
 const requests = JSON.parse(await readFile(file, 'utf8'));
-for (const req of requests) {
+for (const [i, req] of requests.entries()) {
+  if (i > 0 && gapMs > 0) await new Promise((resolve) => setTimeout(resolve, gapMs));
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

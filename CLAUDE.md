@@ -36,11 +36,12 @@ node scripts/send-samples.mjs --test       # same, to the editor's test webhook
 node --test                                # run unit tests in src/
 ```
 
-Import or re-import the workflow from the file:
+Import or re-import the workflow from the file (the `//tmp` double slash stops Git Bash
+from rewriting the container path into a Windows one):
 
 ```sh
 docker cp workflows/arcvault-triage.json arcvault-n8n:/tmp/wf.json
-docker exec arcvault-n8n n8n import:workflow --input=/tmp/wf.json
+docker exec arcvault-n8n n8n import:workflow --input=//tmp/wf.json
 docker exec arcvault-n8n n8n publish:workflow --id=ArcVaultTriage01
 ```
 
