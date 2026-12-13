@@ -8,6 +8,9 @@ node_modules/
 n8n_data/
 .n8n/
 
+# Claude Code personal overrides
+.claude/settings.local.json
+
 # OS / editor
 .DS_Store
 Thumbs.db

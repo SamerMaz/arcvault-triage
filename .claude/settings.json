@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --test)",
+      "Bash(node --test *)",
+      "Bash(node scripts/*)",
+      "Bash(docker compose ps*)",
+      "Bash(docker compose logs*)",
+      "Bash(docker compose up -d)",
+      "Bash(docker cp workflows/arcvault-triage.json arcvault-n8n:/tmp/wf.json)",
+      "Bash(docker exec arcvault-n8n n8n import:workflow *)",
+      "Bash(docker exec arcvault-n8n n8n publish:workflow *)"
+    ],
+    "deny": [
+      "Read(./.env)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-tests-on-edit.mjs\"",
+            "timeout": 60,
+            "statusMessage": "Running unit tests..."
+          }
+        ]
+      }
+    ]
+  }
+}

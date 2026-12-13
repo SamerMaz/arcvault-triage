@@ -16,10 +16,17 @@ const gapMs = (gapArg ? Number(gapArg.slice(6)) : 30) * 1000;
 const requests = JSON.parse(await readFile(file, 'utf8'));
 for (const [i, req] of requests.entries()) {
   if (i > 0 && gapMs > 0) await new Promise((resolve) => setTimeout(resolve, gapMs));
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  });
+  let res;
+  // Right after a publish the webhook answers 404 for about 10 seconds.
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 5000));
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+    if (res.status !== 404 || i > 0) break;
+  }
   console.log(`${req.id} -> ${res.status} ${await res.text()}`);
+  if (!res.ok) process.exitCode = 1;
 }

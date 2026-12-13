@@ -34,6 +34,7 @@ docker compose logs -f n8n                 # follow n8n logs
 node scripts/send-samples.mjs              # POST samples/requests.json to the published webhook
 node scripts/send-samples.mjs --test       # same, to the editor's test webhook
 node scripts/collect-output.mjs            # merge output/records/*.json into output/records.json
+node scripts/sync-workflow.mjs             # copy src/ into the workflow's Code nodes
 node --test                                # run unit tests in src/
 ```
 
@@ -45,6 +46,18 @@ docker cp workflows/arcvault-triage.json arcvault-n8n:/tmp/wf.json
 docker exec arcvault-n8n n8n import:workflow --input=//tmp/wf.json
 docker exec arcvault-n8n n8n publish:workflow --id=ArcVaultTriage01
 ```
+
+## Claude Code setup
+
+- Each Code node holds a copy of one `src/` file (the map is `workflows/code-nodes.json`),
+  then a marker comment, then its n8n glue. Edit the `src/` file and run the sync script;
+  never edit the copy. `src/workflow-sync.test.js` fails when they differ. A new Code node
+  needs the marker line and its glue in the workflow file, and an entry in the map.
+- `.claude/settings.json` runs the sync script and `node --test` after every edit to `src/`
+  or `workflows/` (hook in `.claude/hooks/`), allows the routine commands above and denies
+  reading `.env`.
+- `/redeploy` (`.claude/skills/redeploy/`) syncs, tests, imports, publishes, sends the
+  samples and reads the records back. Use it instead of running the import by hand.
 
 ## Conventions
 

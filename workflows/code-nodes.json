@@ -1,0 +1,10 @@
+{
+  "marker": "// n8n glue: the code above is a copy of the src/ file, synced by scripts/sync-workflow.mjs",
+  "nodes": {
+    "Check Classification": "check-classification.js",
+    "Check Enrichment": "check-enrichment.js",
+    "Route Request": "route-request.js",
+    "Check Summary": "check-summary.js",
+    "Build Record": "build-record.js"
+  }
+}
